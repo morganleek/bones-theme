@@ -110,6 +110,73 @@ function scrollToNewPage( hash ) {
 	}
 }
 
+const IMG_FADE_ATTR = 'data-img-fade';
+
+/**
+ * Hide an image until it has fully downloaded, then let CSS fade it in.
+ * Images already in the cache are shown immediately (no fade).
+ *
+ * @param {HTMLImageElement} img
+ */
+function watchImage( img ) {
+	if ( img.complete && img.naturalWidth ) {
+		img.setAttribute( IMG_FADE_ATTR, 'loaded' );
+		return;
+	}
+	img.setAttribute( IMG_FADE_ATTR, 'pending' );
+	const done = () => {
+		img.removeEventListener( 'load', done );
+		img.removeEventListener( 'error', done );
+		img.setAttribute( IMG_FADE_ATTR, 'loaded' );
+	};
+	img.addEventListener( 'load', done );
+	// Never leave a broken image invisible.
+	img.addEventListener( 'error', done );
+}
+
+/**
+ * Watch the router region for images introduced by client-side navigation:
+ * new <img> nodes, and reused <img> nodes whose src/srcset the router diff
+ * changed. MutationObserver callbacks run before paint, so unloaded images
+ * never flash. Images present on the initial page load are left untouched.
+ */
+function initImageFade() {
+	const region = document.querySelector(
+		'[data-wp-router-region="bones/siteWrapper"]'
+	);
+	if ( ! region ) {
+		return;
+	}
+
+	new MutationObserver( ( mutations ) => {
+		for ( const m of mutations ) {
+			if ( m.type === 'attributes' ) {
+				if ( m.target.tagName === 'IMG' ) {
+					watchImage( m.target );
+				}
+				continue;
+			}
+			for ( const node of m.addedNodes ) {
+				if ( node.nodeType !== 1 ) {
+					continue;
+				}
+				if ( node.tagName === 'IMG' ) {
+					watchImage( node );
+				} else {
+					node.querySelectorAll( 'img' ).forEach( watchImage );
+				}
+			}
+		}
+	} ).observe( region, {
+		childList: true,
+		subtree: true,
+		attributes: true,
+		attributeFilter: [ 'src', 'srcset' ],
+	} );
+}
+
+initImageFade();
+
 // if ( window.location.hostname.indexOf( "localhost" ) === -1 ) {
 const { state } = store( 'bones/siteWrapper', {
 	state: {

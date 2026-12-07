@@ -18,4 +18,18 @@
 		// Delay only on the way in, so fast navigations don't flash.
 		transition-delay: 0.15s;
 	}
+
+	// Images swapped in by client-side navigation (see view.js) stay hidden
+	// until fully downloaded, then fade in.
+	img[data-img-fade='pending'] {
+		opacity: 0;
+	}
+
+	img[data-img-fade='loaded'] {
+		transition: opacity 0.15s ease-out;
+
+		@media (prefers-reduced-motion: reduce) {
+			transition: none;
+		}
+	}
 }
