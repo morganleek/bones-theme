@@ -1,5 +1,5 @@
 {
-	"$schema": "https://schemas.wp.org/wp/7.0/theme.json",
+	"$schema": "https://schemas.wp.org/wp/7.2/theme.json",
 	"version": 3,
 	"settings": {
 		"appearanceTools": true,
@@ -159,11 +159,11 @@
 				{
 					"fontFace": [
 						{
+							"fontDisplay": "swap",
 							"fontFamily": "\"Google Sans Flex\"",
+							"fontStretch": "100%",
 							"fontStyle": "normal",
 							"fontWeight": "1 1000",
-							"fontStretch": "100%",
-							"fontDisplay": "swap",
 							"src": ""
 						}
 					],
@@ -340,13 +340,13 @@
 				}
 			},
 			"link": {
-				"color": {
-					"text": "var(--wp--preset--color--black)"
-				},
 				":hover": {
 					"color": {
 						"text": "var(--wp--preset--color--cyan-bluish-gray)"
 					}
+				},
+				"color": {
+					"text": "var(--wp--preset--color--black)"
 				}
 			}
 		},
